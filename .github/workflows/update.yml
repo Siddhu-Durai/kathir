@@ -1,9 +1,12 @@
-name: Update prices daily
+name: Update prices
 
 on:
+  push:
+    paths:
+      - "data/incoming/**"     # runs right after the India-side downloader saves new prices
   schedule:
-    - cron: "30 14 * * *"
-  workflow_dispatch:
+    - cron: "0 16 * * *"       # daily safety run, an hour after the downloader
+  workflow_dispatch:           # lets you run it by hand from the Actions tab
 
 permissions:
   contents: write
@@ -24,16 +27,20 @@ jobs:
           python-version: "3.12"
 
       - name: Make sure data folders exist
-        run: mkdir -p data/raw data/history_import docs/data
+        run: mkdir -p data/raw data/incoming data/history_import docs/data
 
       - name: Import any history files you added
         run: python scripts/import_history.py
 
-      - name: Download today's prices
+      - name: Download today's prices (through the free relay in India)
         env:
+          KATHIR_PROXY_URL: ${{ secrets.KATHIR_PROXY_URL }}
+          KATHIR_PROXY_TOKEN: ${{ secrets.KATHIR_PROXY_TOKEN }}
           DATA_GOV_API_KEY: ${{ secrets.DATA_GOV_API_KEY }}
-          DATA_GOV_RESOURCE_ID: ${{ vars.DATA_GOV_RESOURCE_ID }}
         run: python scripts/fetch_daily.py
+
+      - name: Add any prices saved by another downloader
+        run: python scripts/ingest_incoming.py
 
       - name: Clean, analyse and write the site data
         run: python scripts/analyze.py
@@ -46,7 +53,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "Nothing changed"
           else
-            git commit -m "Daily price update $(date -u +%F)"
+            git commit -m "Price update $(date -u +%F)"
             git pull --rebase
             git push
           fi
