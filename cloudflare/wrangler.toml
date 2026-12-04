@@ -1,0 +1,7 @@
+name = "kathir-proxy"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+# Run in the data centre closest to AWS Mumbai so the government site sees an Indian address.
+[placement]
+region = "aws:ap-south-1"

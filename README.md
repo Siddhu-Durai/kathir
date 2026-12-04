@@ -11,6 +11,13 @@ Prices refresh once a day by themselves (GitHub Actions). The site is static, so
 > has **not been tested**. The analysis, the website and the daily job are tested only on
 > made-up data. Follow the checks in step 4 the first time.
 
+## Important: the price API blocks GitHub's servers
+
+The government price API (data.gov.in) refuses connections from GitHub. The download therefore goes
+through a small free relay on Cloudflare pinned to Mumbai (`cloudflare/worker.js`); GitHub Actions
+calls it once a day and does everything else. Setup: `cloudflare/SETUP.md`. An alternative that runs
+inside AWS Lambda is kept in `aws/` (it needs a card after the first 6 months).
+
 ## One-time setup (about 15 minutes)
 
 1. **Get a free API key.** Sign up at https://data.gov.in, open "My Account" and create an API key.

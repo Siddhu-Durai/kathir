@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Download the latest mandi prices from data.gov.in (Agmarknet) and add them to data/raw/<crop>.csv.
 
-Needs a free API key in the environment variable DATA_GOV_API_KEY.
+Needs a free API key in the environment variable DATA_GOV_API_KEY, or - when GitHub's servers
+are blocked - the address and password of the Cloudflare relay (cloudflare/worker.js) in
+KATHIR_PROXY_URL and KATHIR_PROXY_TOKEN; the relay holds the key itself.
 The dataset id can be changed with DATA_GOV_RESOURCE_ID (or --resource) if the government
 publishes a new one. Use --discover to print the commodity names the API currently
 returns for Tamil Nadu, so config/crops.json can be matched exactly.
@@ -51,17 +53,43 @@ def normalise(rec):
     return {k: pick(rec, v) for k, v in ALIASES.items()}
 
 
+def proxy():
+    """(base_url, token) when the Cloudflare relay is configured, else (None, None)."""
+    u = os.environ.get("KATHIR_PROXY_URL", "").strip().rstrip("/")
+    t = os.environ.get("KATHIR_PROXY_TOKEN", "").strip()
+    return (u, t) if u and t else (None, None)
+
+
+def base_url():
+    u, _ = proxy()
+    return (u + "/resource/") if u else BASE
+
+
 def get_json(url, tries=4):
     last = None
+    _, token = proxy()
+    headers = {"User-Agent": "farm-price-site/1.0"}
+    if token and url.startswith(base_url()):
+        headers["X-Kathir-Key"] = token
     for i in range(tries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "farm-price-site/1.0"})
+            req = urllib.request.Request(url, headers=headers)
             with urllib.request.urlopen(req, timeout=60) as r:
                 return json.loads(r.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            body = ""
+            try:
+                body = e.read().decode("utf-8", "replace")[:200]
+            except Exception:
+                pass
+            last = "HTTP %s %s" % (e.code, body)
+            if e.code < 500 and e.code != 429:      # wrong key / forbidden: retrying will not help
+                break
+            time.sleep(3 * (i + 1))
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as e:
             last = e
             time.sleep(3 * (i + 1))
-    raise RuntimeError("request failed after %d tries: %s" % (tries, last))
+    raise RuntimeError("request failed: %s" % (last,))
 
 
 def fetch_records(resource, key, state, commodity=None, page=500, max_pages=60):
@@ -71,7 +99,7 @@ def fetch_records(resource, key, state, commodity=None, page=500, max_pages=60):
              "filters[State]": state}
         if commodity:
             q["filters[Commodity]"] = commodity
-        data = get_json(BASE + resource + "?" + urllib.parse.urlencode(q))
+        data = get_json(base_url() + resource + "?" + urllib.parse.urlencode(q))
         recs = data.get("records") or []
         out.extend(recs)
         total = int(data.get("total") or 0)
@@ -89,14 +117,16 @@ def main():
     args = ap.parse_args()
 
     key = os.environ.get("DATA_GOV_API_KEY", "").strip()
+    if proxy()[0]:
+        key = key or "set-by-relay"      # the relay adds the real key
     state, crops = load_crops()
     status = {"time": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-              "resource": args.resource, "ok": False, "crops": {}, "error": None}
+              "resource": args.resource, "source": "relay" if proxy()[0] else "direct", "ok": False, "crops": {}, "error": None}
 
     if not key:
         status["error"] = "DATA_GOV_API_KEY is not set"
         save_json(os.path.join(DATA_DIR, "fetch_status.json"), status)
-        print("ERROR: DATA_GOV_API_KEY is not set. Add it as a repository secret.", file=sys.stderr)
+        print("ERROR: set KATHIR_PROXY_URL + KATHIR_PROXY_TOKEN (or DATA_GOV_API_KEY) as repository secrets.", file=sys.stderr)
         return 2
 
     try:
