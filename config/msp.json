@@ -1,0 +1,17 @@
+{
+  "_comment": "Government minimum support prices (Rs per quintal). Update when new seasons are announced. Always check the official notice.",
+  "coconut_dehusked": {
+    "value": 3250,
+    "season": "2026",
+    "label_en": "Support price, mature de-husked coconut",
+    "source": "Ministry of Agriculture and Farmers Welfare office memorandum dated 10 Feb 2026 (desagri.gov.in, 'Fixation of MSP')",
+    "checked": "2026-12-03"
+  },
+  "copra_milling": {
+    "value": 12027,
+    "season": "2026",
+    "label_en": "Support price, milling copra (FAQ)",
+    "source": "Price Policy for Copra for 2026 season, office memorandum dated 17 Dec 2025 (desagri.gov.in, 'Fixation of MSP'). Ball copra: Rs 12,500 per quintal.",
+    "checked": "2026-12-03"
+  }
+}

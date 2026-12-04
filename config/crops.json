@@ -1,0 +1,51 @@
+{
+  "_comment": "One entry per crop. 'agmarknet_commodity' must match the commodity names in the government mandi price data (case-insensitive). Run 'python scripts/fetch_daily.py --discover' to list the exact names found today. 'plausible' is the sanity range in Rs per quintal; anything outside it (after fixing obvious kg-vs-quintal mix-ups) is dropped. Adjust if prices move outside the range. To add a crop, copy an entry, change the names, and add Tamil/English labels.",
+  "state": "Tamil Nadu",
+  "crops": [
+    {
+      "id": "coconut",
+      "agmarknet_commodity": ["Coconut"],
+      "name_en": "Coconut (dehusked)",
+      "name_ta": "தேங்காய் (உரித்தது)",
+      "plausible": [800, 20000],
+      "msp_key": "coconut_dehusked",
+      "default": true
+    },
+    {
+      "id": "copra",
+      "agmarknet_commodity": ["Copra"],
+      "name_en": "Copra",
+      "name_ta": "கொப்பரை",
+      "plausible": [4000, 30000],
+      "msp_key": "copra_milling"
+    },
+    {
+      "id": "turmeric",
+      "agmarknet_commodity": ["Turmeric", "Turmeric (raw)"],
+      "name_en": "Turmeric",
+      "name_ta": "மஞ்சள்",
+      "plausible": [3000, 30000]
+    },
+    {
+      "id": "banana",
+      "agmarknet_commodity": ["Banana"],
+      "name_en": "Banana",
+      "name_ta": "வாழை",
+      "plausible": [500, 15000]
+    },
+    {
+      "id": "paddy",
+      "agmarknet_commodity": ["Paddy(Dhan)(Common)", "Paddy"],
+      "name_en": "Paddy",
+      "name_ta": "நெல்",
+      "plausible": [1200, 5000]
+    },
+    {
+      "id": "groundnut",
+      "agmarknet_commodity": ["Groundnut"],
+      "name_en": "Groundnut (pods)",
+      "name_ta": "நிலக்கடலை",
+      "plausible": [2000, 12000]
+    }
+  ]
+}

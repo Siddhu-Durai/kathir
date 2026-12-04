@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm price &amp; weather</title>
+<meta name="description" content="Daily mandi prices, a bargaining helper and weather for farmers in Tamil Nadu.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <div>
+      <h1 id="t-title">Farm price &amp; weather</h1>
+      <p class="tag" id="t-tagline"></p>
+    </div>
+    <button id="lang" class="btn ghost" type="button" aria-label="Language">தமிழ்</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="banners"></div>
+
+  <section class="pick" aria-label="Selection">
+    <label><span id="l-crop">Crop</span>
+      <select id="crop"></select></label>
+    <label><span id="l-market">Market</span>
+      <select id="market"></select></label>
+  </section>
+
+  <div id="nodata" class="card" hidden></div>
+
+  <div id="content" hidden>
+    <section class="grid2">
+      <article class="card" id="today"></article>
+      <article class="card" id="signal"></article>
+    </section>
+
+    <section class="card" id="bargain"></section>
+
+    <section class="card">
+      <div class="head-row"><h2 id="h-hist"></h2>
+        <div class="seg" id="range" role="group"></div></div>
+      <div class="chart" id="c-hist"></div>
+    </section>
+
+    <section class="grid2">
+      <article class="card"><h2 id="h-outlook"></h2><p class="note" id="n-outlook"></p><div class="chart" id="c-outlook"></div></article>
+      <article class="card"><h2 id="h-seasonal"></h2><p class="note" id="n-seasonal"></p><div class="chart" id="c-seasonal"></div></article>
+    </section>
+
+    <section class="card" id="markets"></section>
+  </div>
+
+  <section class="card" id="weather"></section>
+
+  <section class="card small" id="sources"></section>
+</main>
+
+<footer class="wrap foot" id="foot"></footer>
+
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
