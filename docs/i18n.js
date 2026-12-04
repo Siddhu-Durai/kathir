@@ -1,8 +1,10 @@
 // English and Tamil text. Tamil wording was written by an AI and MUST be reviewed by a native speaker.
 window.I18N = {
   en: {
-    title: "Farm price & weather",
-    tagline: "Daily mandi prices, a bargaining helper and the weather - free, for farmers.",
+    title: "கதிர் · Kathir",
+    doc_title: "Kathir - Crop prices & weather",
+    tagline: "Crop prices & weather · பயிர் விலை & வானிலை",
+    about: "Daily market prices, a bargaining helper and the weather - free, for farmers.",
     crop: "Crop", market: "Market", all_tn: "Tamil Nadu overall (median of markets)",
     nodata_title: "No price data yet",
     nodata_body: "The daily update has not produced data for this crop yet. Prices appear here after the first successful update. You can look at the layout with made-up numbers:",
@@ -75,8 +77,10 @@ window.I18N = {
     obs: "{n} price records since {d}"
   },
   ta: {
-    title: "விவசாய விலை & வானிலை",
-    tagline: "தினசரி சந்தை விலை, பேரம் பேச உதவி, வானிலை - விவசாயிகளுக்கு இலவசம்.",
+    title: "கதிர் · Kathir",
+    doc_title: "கதிர் - பயிர் விலை & வானிலை",
+    tagline: "Crop prices & weather · பயிர் விலை & வானிலை",
+    about: "தினசரி சந்தை விலை, பேரம் பேச உதவி, வானிலை - விவசாயிகளுக்கு இலவசம்.",
     crop: "பயிர்", market: "சந்தை", all_tn: "தமிழ்நாடு முழுவதும் (சந்தைகளின் நடுநிலை விலை)",
     nodata_title: "இன்னும் விலை தகவல் இல்லை",
     nodata_body: "இந்தப் பயிருக்கான தினசரி புதுப்பிப்பு இன்னும் தகவல் தரவில்லை. முதல் புதுப்பிப்பு வெற்றி பெற்றதும் விலைகள் இங்கே தெரியும். தோற்றத்தை மட்டும் மாதிரி எண்களுடன் பார்க்கலாம்:",

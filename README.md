@@ -1,4 +1,4 @@
-# Farm price and weather (Tamil Nadu)
+# கதிர் · Kathir - Crop prices & weather (Tamil Nadu)
 
 A free website for farmers: today's mandi price, a helper for bargaining with brokers, a
 "sell now or wait?" hint (with an honest back-test), price history, a seasonal pattern,

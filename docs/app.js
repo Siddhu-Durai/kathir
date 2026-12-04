@@ -143,9 +143,9 @@
     document.documentElement.lang = S.lang === "ta" ? "ta" : "en";
     $("t-title").textContent = T("title"); $("t-tagline").textContent = T("tagline");
     $("l-crop").textContent = T("crop"); $("l-market").textContent = T("market");
-    $("lang").textContent = T("lang"); document.title = T("title");
+    $("lang").textContent = T("lang"); document.title = T("doc_title");
     $("h-hist").textContent = T("hist"); $("h-outlook").textContent = T("outlook"); $("h-seasonal").textContent = T("seasonal");
-    $("sources").innerHTML = "<h2>" + esc(T("sources")) + "</h2>" + ["src1", "src2", "src3", "src4", "src5"].map(function (k) { return "<p>" + esc(T(k)) + "</p>"; }).join("");
+    $("sources").innerHTML = "<h2>" + esc(T("sources")) + "</h2><p>" + esc(T("about")) + "</p>" + ["src1", "src2", "src3", "src4", "src5"].map(function (k) { return "<p>" + esc(T(k)) + "</p>"; }).join("");
     $("foot").textContent = meta ? T("updated", { d: dstr(meta.generated.slice(0, 10)) }) : "";
     var rg = $("range");
     rg.innerHTML = [["90", "r30"], ["1y", "r1y"], ["all", "rall"]].map(function (r) {
