@@ -2,57 +2,67 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3b36">
 <title>Kathir - Crop prices &amp; weather</title>
-<meta name="description" content="Kathir: daily crop prices, a bargaining helper and weather for farmers in Tamil Nadu.">
+<meta name="description" content="Kathir: daily crop prices, a bargaining helper and detailed farm weather for farmers in Tamil Nadu.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b3b36'/%3E%3Ccircle cx='16' cy='20' r='6' fill='%23f2b01e'/%3E%3Cpath d='M16 4v6M5 9l4 4M27 9l-4 4M3 20h4M25 20h4' stroke='%23f2b01e' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
   <div class="wrap top-row">
-    <div>
+    <div class="brand">
       <h1 id="t-title">கதிர் · Kathir</h1>
-      <p class="tag" id="t-tagline">Crop prices &amp; weather · பயிர் விலை &amp; வானிலை</p>
+      <p class="tag" id="t-tagline"></p>
     </div>
-    <button id="lang" class="btn ghost" type="button" aria-label="Language">தமிழ்</button>
+    <button id="lang" class="btn ghost light" type="button" aria-label="Language">தமிழ்</button>
   </div>
 </header>
+
+<nav class="tabs" id="tabs" aria-label="Sections">
+  <div class="wrap tabs-in" role="tablist">
+    <button type="button" role="tab" id="tab-prices" data-tab="prices" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="tl-prices">Prices</span></button>
+    <button type="button" role="tab" id="tab-weather" data-tab="weather" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 9.5 4.3 4.3 0 0 1 17 18H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span id="tl-weather">Weather</span></button>
+  </div>
+</nav>
 
 <main class="wrap">
   <div id="banners"></div>
 
-  <section class="pick" aria-label="Selection">
-    <label><span id="l-crop">Crop</span>
-      <select id="crop"></select></label>
-    <label><span id="l-market">Market</span>
-      <select id="market"></select></label>
-  </section>
+  <div id="view-prices" role="tabpanel" aria-labelledby="tab-prices">
+    <section class="pick" aria-label="Selection">
+      <label><span id="l-crop">Crop</span>
+        <select id="crop"></select></label>
+      <label><span id="l-market">Market</span>
+        <select id="market"></select></label>
+    </section>
 
-  <div id="nodata" class="card" hidden></div>
+    <div id="nodata" class="card" hidden></div>
 
-  <div id="content" hidden>
-    <section class="grid2">
-      <article class="card" id="today"></article>
+    <div id="content" hidden>
+      <article class="hero" id="today"></article>
       <article class="card" id="signal"></article>
-    </section>
+      <section class="card" id="bargain"></section>
 
-    <section class="card" id="bargain"></section>
+      <section class="card">
+        <div class="head-row"><h2 id="h-hist"></h2>
+          <div class="seg" id="range" role="group"></div></div>
+        <div class="chart" id="c-hist"></div>
+      </section>
 
-    <section class="card">
-      <div class="head-row"><h2 id="h-hist"></h2>
-        <div class="seg" id="range" role="group"></div></div>
-      <div class="chart" id="c-hist"></div>
-    </section>
+      <section class="grid2">
+        <article class="card"><h2 id="h-outlook"></h2><p class="note" id="n-outlook"></p><div class="chart" id="c-outlook"></div></article>
+        <article class="card"><h2 id="h-seasonal"></h2><p class="note" id="n-seasonal"></p><div class="chart" id="c-seasonal"></div></article>
+      </section>
 
-    <section class="grid2">
-      <article class="card"><h2 id="h-outlook"></h2><p class="note" id="n-outlook"></p><div class="chart" id="c-outlook"></div></article>
-      <article class="card"><h2 id="h-seasonal"></h2><p class="note" id="n-seasonal"></p><div class="chart" id="c-seasonal"></div></article>
-    </section>
-
-    <section class="card" id="markets"></section>
+      <section class="card" id="markets"></section>
+    </div>
   </div>
 
-  <section class="card" id="weather"></section>
+  <div id="view-weather" role="tabpanel" aria-labelledby="tab-weather" hidden>
+    <section id="wx"></section>
+  </div>
 
   <section class="card small" id="sources"></section>
 </main>
@@ -61,5 +71,6 @@
 
 <script src="i18n.js"></script>
 <script src="app.js"></script>
+<script src="weather.js"></script>
 </body>
 </html>

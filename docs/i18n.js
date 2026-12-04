@@ -1,9 +1,9 @@
 // English and Tamil text. Tamil wording was written by an AI and MUST be reviewed by a native speaker.
 window.I18N = {
   en: {
-    title: "கதிர் · Kathir",
+    title: "கதிர் · Kathir", tab_prices: "Prices", tab_weather: "Weather",
     doc_title: "Kathir - Crop prices & weather",
-    tagline: "Crop prices & weather · பயிர் விலை & வானிலை",
+    tagline: "Crop prices & farm weather, every day",
     about: "Daily market prices, a bargaining helper and the weather - free, for farmers.",
     crop: "Crop", market: "Market", all_tn: "Tamil Nadu overall (median of markets)",
     nodata_title: "No price data yet",
@@ -56,7 +56,7 @@ window.I18N = {
     sticky: "Mandi prices change slowly: in {p}% of recent days the price was the same as the day before. Waiting just one or two days rarely changes the price much.",
     sticky_a: "Mandi prices change slowly: ",
     caution: "This is a statistical guide from past prices, not a promise. Farm-gate offers also depend on quality, quantity, transport and the buyer.",
-    hist: "Price history", outlook: "Next 8 weeks: likely range", outlook_note: "A rough range based on the recent level and the usual seasonal movement. Real prices can fall outside it.",
+    hist_short: "Only a few days of prices so far. The chart fills in day by day.", hist: "Price history", outlook: "Next 8 weeks: likely range", outlook_note: "A rough range based on the recent level and the usual seasonal movement. Real prices can fall outside it.",
     outlook_flat: "Not enough years of data for a seasonal pattern, so the range is based on the recent level only.",
     seasonal: "Usual price by month", seasonal_note: "Based on {y} years of data. Above 0 = usually higher than the yearly average.",
     seasonal_region: "Pattern for all of Tamil Nadu (this market has too little history).",
@@ -77,9 +77,9 @@ window.I18N = {
     obs: "{n} price records since {d}"
   },
   ta: {
-    title: "கதிர் · Kathir",
+    title: "கதிர் · Kathir", tab_prices: "விலை", tab_weather: "வானிலை",
     doc_title: "கதிர் - பயிர் விலை & வானிலை",
-    tagline: "Crop prices & weather · பயிர் விலை & வானிலை",
+    tagline: "பயிர் விலை & வயல் வானிலை, தினமும்",
     about: "தினசரி சந்தை விலை, பேரம் பேச உதவி, வானிலை - விவசாயிகளுக்கு இலவசம்.",
     crop: "பயிர்", market: "சந்தை", all_tn: "தமிழ்நாடு முழுவதும் (சந்தைகளின் நடுநிலை விலை)",
     nodata_title: "இன்னும் விலை தகவல் இல்லை",
@@ -132,7 +132,7 @@ window.I18N = {
     sticky: "சந்தை விலை மெதுவாகவே மாறும்: சமீபத்திய நாட்களில் {p}% நாட்கள் முந்தைய நாள் விலையே இருந்தது. ஒன்று இரண்டு நாள் காத்திருப்பதால் விலை பெரிதாக மாறுவது அரிது.",
     sticky_a: "",
     caution: "இது கடந்த கால விலைகளின் புள்ளிவிவர வழிகாட்டி மட்டுமே, உறுதி அல்ல. தோட்ட விலை தரம், அளவு, போக்குவரத்து, வாங்குபவரைப் பொறுத்தும் மாறும்.",
-    hist: "விலை வரலாறு", outlook: "அடுத்த 8 வாரங்கள்: சாத்தியமான வரம்பு", outlook_note: "சமீபத்திய விலை நிலை மற்றும் வழக்கமான பருவ மாற்றத்தை வைத்த தோராய வரம்பு. உண்மையான விலை இதற்கு வெளியேயும் போகலாம்.",
+    hist_short: "இதுவரை சில நாட்களின் விலை மட்டுமே உள்ளது. தினமும் தகவல் சேர சேர வரைபடம் நிரம்பும்.", hist: "விலை வரலாறு", outlook: "அடுத்த 8 வாரங்கள்: சாத்தியமான வரம்பு", outlook_note: "சமீபத்திய விலை நிலை மற்றும் வழக்கமான பருவ மாற்றத்தை வைத்த தோராய வரம்பு. உண்மையான விலை இதற்கு வெளியேயும் போகலாம்.",
     outlook_flat: "பருவ முறைக்குப் போதுமான ஆண்டுகள் தகவல் இல்லை, எனவே சமீபத்திய விலை நிலையை மட்டும் வைத்து வரம்பு கணக்கிடப்பட்டது.",
     seasonal: "மாதவாரியான வழக்கமான விலை", seasonal_note: "{y} ஆண்டுகள் தகவலை அடிப்படையாகக் கொண்டது. 0-க்கு மேல் = ஆண்டு சராசரியை விட பொதுவாக அதிகம்.",
     seasonal_region: "முழு தமிழ்நாட்டுக்கான முறை (இந்தச் சந்தைக்கு வரலாறு குறைவு).",

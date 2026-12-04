@@ -5,7 +5,7 @@
   var BASE = DEMO ? "demo-data/" : "data/";
   var KEY = "farmprice.v1";
   var S = { lang: "en", crop: null, market: "region", range: "1y", nutG: 450, costs: 0, offer: "", unit: "kg",
-            pin: "", place: null };
+            pin: "", place: null, tab: "prices", places: [], wsel: null };
   var meta = null, data = null, cache = {};
 
   // ---------- storage ----------
@@ -142,6 +142,7 @@
   function renderStatic() {
     document.documentElement.lang = S.lang === "ta" ? "ta" : "en";
     $("t-title").textContent = T("title"); $("t-tagline").textContent = T("tagline");
+    $("tl-prices").textContent = T("tab_prices"); $("tl-weather").textContent = T("tab_weather");
     $("l-crop").textContent = T("crop"); $("l-market").textContent = T("market");
     $("lang").textContent = T("lang"); document.title = T("doc_title");
     $("h-hist").textContent = T("hist"); $("h-outlook").textContent = T("outlook"); $("h-seasonal").textContent = T("seasonal");
@@ -273,8 +274,12 @@
     var hl = data.msp ? [{ y: data.msp.value / 100, label: T("msp") + " " + rs(data.msp.value / 100, 1) }] : [];
     var name = T("market") === "" ? "" : (S.market === "region" ? T("all_tn").split(" (")[0] : v.name);
     var fk = function (n) { return rs(n, 1); };
-    drawChart($("c-hist"), { title: T("hist"), series: [{ name: name + " (" + T("per_kg") + ")", color: "var(--s1)", pts: pts }], hlines: hl,
-      yFmt: function (n) { return "₹" + n.toFixed(0); }, tipFmt: fk, xFmt: function (x) { return new Date(x).toLocaleDateString(S.lang === "ta" ? "ta-IN" : "en-IN", { month: "short", year: "2-digit", timeZone: "UTC" }); } });
+    if (pts.length < 3) {
+      $("c-hist").innerHTML = '<p class="muted">' + esc(T("hist_short")) + "</p>";
+    } else {
+      drawChart($("c-hist"), { title: T("hist"), series: [{ name: name + " (" + T("per_kg") + ")", color: "var(--s1)", pts: pts }], hlines: hl,
+        yFmt: function (n) { return "₹" + n.toFixed(0); }, tipFmt: fk, xFmt: function (x) { return new Date(x).toLocaleDateString(S.lang === "ta" ? "ta-IN" : "en-IN", { month: "short", year: "2-digit", timeZone: "UTC" }); } });
+    }
 
     var ol = v.outlook;
     if (ol) {
@@ -322,57 +327,7 @@
   function renderAll() {
     renderStatic(); renderSelectors(); renderNoData(); renderBanners();
     if (data) { renderToday(); renderSignal(); renderBargain(); renderCharts(); renderMarkets(); }
-    renderWeather();
-  }
-
-  // ---------- weather ----------
-  function wcls(d, i) {
-    var rain = d.precipitation_sum[i] || 0, p = d.precipitation_probability_max ? d.precipitation_probability_max[i] : 0;
-    return rain < 1 && p < 30 ? "good" : rain >= 5 || p >= 60 ? "bad" : "ok";
-  }
-  function renderWeather() {
-    var pl = S.place, h = "<h2>" + esc(T("weather")) + '</h2><div class="row"><label>' + esc(T("pincode")) + '<input id="w-pin" inputmode="numeric" maxlength="6" value="' + esc(S.pin) + '" placeholder="638115"></label><button class="btn" id="w-go" type="button">' + esc(T("find")) + "</button></div>";
-    h += '<p class="note" id="w-msg">' + (pl ? esc(T("place") + ": " + pl.name + (pl.district ? " - " + T("district_is", { d: pl.district }) : "")) : esc(T("w_hint"))) + '</p><div id="w-out"></div>';
-    $("weather").innerHTML = h;
-    $("w-go").onclick = findPin; $("w-pin").onkeydown = function (e) { if (e.key === "Enter") findPin(); };
-    if (pl) loadWeather();
-  }
-  function jget(url) { return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
-  function findPin() {
-    var pin = $("w-pin").value.replace(/\D/g, ""); S.pin = pin; var msg = $("w-msg");
-    if (pin.length !== 6) { msg.textContent = T("w_nopin"); return; }
-    msg.textContent = T("loading");
-    jget("https://api.postalpincode.in/pincode/" + pin).then(function (r) {
-      var rec = r && r[0]; if (!rec || rec.Status !== "Success" || !rec.PostOffice || !rec.PostOffice.length) throw new Error("nopin");
-      var po = rec.PostOffice, state = po[0].State, district = po[0].District, names = po.map(function (p) { return p.Name; }).concat([district]);
-      var i = 0;
-      function next() {
-        if (i >= names.length) throw new Error("nogeo");
-        return jget("https://geocoding-api.open-meteo.com/v1/search?count=10&country_code=IN&name=" + encodeURIComponent(names[i++])).then(function (g) {
-          var hit = (g.results || []).filter(function (x) { return x.admin1 === state; })[0];
-          return hit ? { name: po[0].Name + ", " + district, lat: hit.latitude, lon: hit.longitude, district: district } : next();
-        });
-      }
-      return next();
-    }).then(function (pl) {
-      S.place = pl; save();
-      var key = Object.keys(data ? data.markets : {}).filter(function (k) { return data.markets[k].district.toLowerCase() === pl.district.toLowerCase(); })[0];
-      if (key && S.market === "region") { S.market = key; save(); renderAll(); $("w-msg").textContent += " " + T("market_picked", { m: data.markets[key].name }); }
-      else renderWeather();
-    }).catch(function (e) { $("w-msg").textContent = e && (e.message === "nopin" || e.message === "nogeo") ? T("w_nopin") : T("w_fail"); });
-  }
-  function loadWeather() {
-    var pl = S.place, out = $("w-out");
-    out.textContent = T("loading");
-    jget("https://api.open-meteo.com/v1/forecast?latitude=" + pl.lat + "&longitude=" + pl.lon + "&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max&timezone=auto&forecast_days=7")
-      .then(function (w) {
-        var d = w.daily;
-        out.innerHTML = '<div class="wdays">' + d.time.map(function (t, i) {
-          var c = wcls(d, i), lab = c === "good" ? T("w_good") : c === "bad" ? T("w_bad") : T("w_ok");
-          return '<div class="wd"><b>' + esc(dstr(t)) + "</b>" + Math.round(d.temperature_2m_min[i]) + "&deg; / " + Math.round(d.temperature_2m_max[i]) + "&deg;C<br>" + esc(T("w_rain")) + " " + (d.precipitation_sum[i] || 0).toFixed(1) + " mm" +
-            (d.precipitation_probability_max ? " (" + d.precipitation_probability_max[i] + "%)" : "") + '<br><span class="tag2 ' + c + '">' + esc(lab) + "</span></div>";
-        }).join("") + "</div>";
-      }).catch(function () { out.textContent = T("w_fail"); });
+    if (window.KW) window.KW.relang();
   }
 
   // ---------- data ----------
@@ -388,12 +343,24 @@
   }
   function fixMarket() { if (S.market !== "region" && !(data && data.markets[S.market])) S.market = "region"; }
 
+  function setTab(t, quiet) {
+    if (t !== "prices" && t !== "weather") t = "prices";
+    S.tab = t; if (!quiet) save();
+    $("view-prices").hidden = t !== "prices"; $("view-weather").hidden = t !== "weather";
+    ["prices", "weather"].forEach(function (k) { $("tab-" + k).setAttribute("aria-selected", String(k === t)); });
+    $("banners").hidden = t !== "prices";
+    if (window.KW) { if (t === "weather") window.KW.show(); else window.KW.hide(); }
+    if (!quiet) window.scrollTo(0, 0);
+  }
+  window.KA = { T: T, esc: esc, S: S, save: function () { localStorage.setItem(KEY, JSON.stringify(S)); }, setTab: setTab };
+
   function init() {
     load();
+    ["prices", "weather"].forEach(function (k) { $("tab-" + k).onclick = function () { setTab(k); }; });
     $("lang").onclick = function () { S.lang = S.lang === "en" ? "ta" : "en"; save(); renderAll(); };
     $("crop").onchange = function () { S.market = "region"; loadCrop($("crop").value); };
     $("market").onchange = function () { setMarket($("market").value); };
-    renderStatic();
+    renderStatic(); setTab(S.tab, true);
     fetch(BASE + "meta.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (m) {
       meta = m;
       var withData = m.crops.filter(function (c) { return c.has_data; }), def = m.crops.filter(function (c) { return c.default && c.has_data; })[0] || withData[0] || m.crops[0];
