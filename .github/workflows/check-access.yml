@@ -1,0 +1,13 @@
+name: Check access
+on:
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Can GitHub reach these sites?
+        run: |
+          for u in https://data.gov.in https://api.data.gov.in https://agmarknet.gov.in https://agmarknet.ceda.ashoka.edu.in https://api.open-meteo.com; do
+            code=$(curl -s -o /dev/null -m 25 -w "%{http_code}" "$u" || true)
+            echo "$u -> HTTP ${code:-timeout}"
+          done
