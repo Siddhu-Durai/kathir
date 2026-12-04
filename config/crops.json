@@ -35,7 +35,7 @@
     },
     {
       "id": "paddy",
-      "agmarknet_commodity": ["Paddy(Dhan)(Common)", "Paddy"],
+      "agmarknet_commodity": ["Paddy(Common)"],
       "name_en": "Paddy",
       "name_ta": "நெல்",
       "plausible": [1200, 5000]
