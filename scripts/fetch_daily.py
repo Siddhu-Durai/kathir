@@ -29,15 +29,15 @@ BASE = "https://api.data.gov.in/resource/"
 
 # Column names differ between dataset versions; first match wins.
 ALIASES = {
-    "date": ["Arrival_Date", "arrival_date", "Date", "date"],
+    "date": ["Arrival_Date", "arrival_date", "Arrival Date", "Date", "date"],
     "district": ["District", "district"],
     "market": ["Market", "market"],
     "commodity": ["Commodity", "commodity"],
     "variety": ["Variety", "variety"],
     "grade": ["Grade", "grade"],
-    "min": ["Min_Price", "min_price", "Min Price"],
-    "max": ["Max_Price", "max_price", "Max Price"],
-    "modal": ["Modal_Price", "modal_price", "Modal Price"],
+    "min": ["Min_Price", "min_price", "Min_x0020_Price", "min_x0020_price", "Min Price"],
+    "max": ["Max_Price", "max_price", "Max_x0020_Price", "max_x0020_price", "Max Price"],
+    "modal": ["Modal_Price", "modal_price", "Modal_x0020_Price", "modal_x0020_price", "Modal Price"],
     "arrivals": ["Arrivals", "arrivals", "Arrival_Quantity"],
 }
 
@@ -92,13 +92,38 @@ def get_json(url, tries=4):
     raise RuntimeError("request failed: %s" % (last,))
 
 
+# The API's filter name depends on the dataset version. Try the known spellings and keep the first
+# one that really narrows the data to the wanted state (a wrong name is silently ignored by some
+# versions, which would return every state, so the answer is checked).
+FILTER_STYLES = (("state.keyword", "commodity.keyword"), ("state", "commodity"), ("State", "Commodity"))
+_FILTERS = {}
+
+
+def filter_keys(resource, key, state):
+    if resource in _FILTERS:
+        return _FILTERS[resource]
+    for sk, ck in FILTER_STYLES:
+        q = {"api-key": key, "format": "json", "limit": 5, "offset": 0, "filters[%s]" % sk: state}
+        try:
+            data = get_json(base_url() + resource + "?" + urllib.parse.urlencode(q))
+        except RuntimeError:
+            continue
+        recs = data.get("records") or []
+        if recs and all(str(pick(r, ["State", "state"])).strip().lower() == state.lower() for r in recs):
+            _FILTERS[resource] = (sk, ck)
+            return _FILTERS[resource]
+    _FILTERS[resource] = FILTER_STYLES[0]
+    return _FILTERS[resource]
+
+
 def fetch_records(resource, key, state, commodity=None, page=500, max_pages=60):
+    sk, ck = filter_keys(resource, key, state)
     out, offset = [], 0
     for _ in range(max_pages):
         q = {"api-key": key, "format": "json", "limit": page, "offset": offset,
-             "filters[State]": state}
+             "filters[%s]" % sk: state}
         if commodity:
-            q["filters[Commodity]"] = commodity
+            q["filters[%s]" % ck] = commodity
         data = get_json(base_url() + resource + "?" + urllib.parse.urlencode(q))
         recs = data.get("records") or []
         out.extend(recs)
@@ -107,6 +132,23 @@ def fetch_records(resource, key, state, commodity=None, page=500, max_pages=60):
         if not recs or offset >= total:
             break
     return out
+
+
+def diagnose(resource, key, state):
+    """Print what the API returns, so a wrong name or an empty answer is easy to see."""
+    sk, ck = filter_keys(resource, key, state)
+    print("state filter that works: filters[%s]" % sk)
+    q = {"api-key": key, "format": "json", "limit": 1, "offset": 0, "filters[%s]" % sk: state}
+    data = get_json(base_url() + resource + "?" + urllib.parse.urlencode(q))
+    print("title:", data.get("title"), "| updated:", data.get("updated_date"))
+    print("records for %s: %s" % (state, data.get("total")))
+    recs = data.get("records") or []
+    if recs:
+        print("column names:", ", ".join(sorted(recs[0].keys())))
+        print("sample record:", json.dumps(recs[0], ensure_ascii=False))
+    else:
+        print("NO RECORDS for this state with any filter spelling. Raw answer starts:",
+              json.dumps({k: data.get(k) for k in ("status", "message", "total", "count")}))
 
 
 def main():
@@ -131,6 +173,7 @@ def main():
 
     try:
         if args.discover:
+            diagnose(args.resource, key, state)
             names = {}
             for r in fetch_records(args.resource, key, state, page=500, max_pages=20):
                 n = normalise(r)["commodity"]
